@@ -1,0 +1,50 @@
+name: Compila l'app per iPhone e iPad
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Progetto Xcode da project.yml
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Compilazione senza firma
+        run: |
+          set -o pipefail
+          xcodebuild -project GeometraAI.xcodeproj -scheme GeometraAI -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -n 60
+
+      - name: File .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/GeometraAI.app Payload/
+          VERSIONE=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Payload/GeometraAI.app/Info.plist)
+          zip -qry "GeometraAI-$VERSIONE.ipa" Payload
+          echo "VERSIONE=$VERSIONE" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GeometraAI-ipa
+          path: GeometraAI-*.ipa
+          retention-days: 30
+
+      - name: Pubblica nella pagina Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$VERSIONE-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" GeometraAI-*.ipa --title "Geometra AI $VERSIONE (compilazione $GITHUB_RUN_NUMBER)" \
+            --notes "App per iPhone e iPad." --latest
