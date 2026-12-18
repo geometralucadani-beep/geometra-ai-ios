@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geometra AI</title>
+<style>
+  body { margin: 0; font: 17px/1.5 -apple-system, system-ui, sans-serif; background: #f3f1ec; color: #1e2a33;
+         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .box { max-width: 460px; margin: 0 auto; padding: 36px 22px; }
+  h1 { font-size: 24px; margin: 0 0 4px; } .sotto { color: #66727c; margin: 0 0 22px; }
+  label { display: block; font-size: 14px; color: #66727c; margin: 18px 0 6px; }
+  input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 12px; border: 1px solid #e2ddd3; border-radius: 12px; background: #fff; }
+  button { width: 100%; margin-top: 12px; padding: 14px; font-size: 17px; font-weight: 600; color: #fff; background: #1d3a4f; border: 0; border-radius: 12px; }
+  button.chiaro { background: #e8e3d9; color: #1e2a33; }
+  .err { color: #b3402f; font-size: 15px; min-height: 20px; }
+  ol { padding-left: 20px; font-size: 14.5px; color: #3b4852; } li { margin: 6px 0; }
+  .o { text-align: center; color: #66727c; font-size: 14px; margin: 18px 0 0; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1 id="titolo">Geometra AI</h1>
+  <p class="sotto" id="sotto">Studio Tecnico Geom. Luca Dani</p>
+  <p id="motivo" class="err"></p>
+  <button id="qr">Inquadra il QR del PC</button>
+  <p class="o">oppure</p>
+  <label for="indirizzo">Indirizzo del PC dell'ufficio, o il link del QR</label>
+  <input id="indirizzo" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://pc-ufficio.xxxx.ts.net">
+  <button id="salva" class="chiaro">Collega</button>
+  <ol>
+    <li>Sull'iPhone installa <b>Tailscale</b> dall'App Store ed entra con lo stesso account del PC.</li>
+    <li>Sul PC: Impostazioni › Dispositivi › <b>Mostra il QR per collegare</b>, poi qui «Inquadra il QR del PC». L'iPhone si collega da solo.</li>
+    <li>Oppure scrivi l'indirizzo che compare sul PC (es. https://pc-ufficio.xxxx.ts.net), premi «Collega» e poi «Chiedi l'accesso al PC»: lo confermi sul PC.</li>
+  </ol>
+</div>
+<script>
+  var G = window.GeometraAndroid;
+  document.getElementById("indirizzo").value = (G && G.indirizzo()) || "";
+  window.__errore = function () {
+    document.getElementById("titolo").textContent = "Il PC non risponde";
+    document.getElementById("sotto").textContent = "Controlla che il PC dell'ufficio sia acceso con GEOMETRA AI avviato e che Tailscale sia attivo sull'iPhone.";
+    document.getElementById("salva").textContent = "Riprova";
+  };
+  document.getElementById("qr").onclick = function () { G.scansionaQR(); };
+  document.getElementById("salva").onclick = function () {
+    var grezzo = document.getElementById("indirizzo").value.trim();
+    if (/\/app\/?#collega=\d{6}/.test(grezzo)) { G.collega(grezzo); return; }
+    var v = grezzo.replace(/\/+$/, "").replace(/\/app$/, "");
+    if (!/^https?:\/\/[^\s/]+(:\d+)?$/i.test(v)) { document.getElementById("motivo").textContent = "Scrivi l'indirizzo completo, es. https://pc-ufficio.xxxx.ts.net"; return; }
+    G.impostaIndirizzo(v);
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+name: GeometraAI
+options:
+  bundleIdPrefix: it.studiodani
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.30.1"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  GeometraAI:
+    type: application
+    platform: iOS
+    sources:
+      - path: GeometraAI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: it.studiodani.geometraai
+        PRODUCT_NAME: GeometraAI
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: GeometraAI/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        ENABLE_BITCODE: NO
